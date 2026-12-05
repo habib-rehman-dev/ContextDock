@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()  # first, so os.environ has LLM_MODEL / DATABASE_URL / GROQ_API_KEY before anything uses them
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from src.agent.graph import build_graph
 from src.agent.mcp_client import load_tools
@@ -48,6 +49,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(chat_router, tags=["whatsapp"])
 app.include_router(admin_router)
 # ...

@@ -8,6 +8,7 @@ from api.src.agent.prompts import build_system_prompt
 from api.src.agent.state import ClinicState
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages.tool import ToolCall
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
@@ -177,7 +178,7 @@ def build_graph(tools: list, checkpointer: BaseCheckpointSaver | None = None):
     # ------------------------------------------------------------------
     # NODE 4: confirm_action (human in the loop)
     # ------------------------------------------------------------------
-    async def describe_call(call: dict) -> str:
+    async def describe_call(call: ToolCall) -> str:
         """Turn a raw tool call into a sentence the patient understands.
         Uses read-only tools to fetch names (ids mean nothing to a patient)."""
         name, args = call["name"], call["args"]

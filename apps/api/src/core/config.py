@@ -25,8 +25,17 @@ class Settings(BaseSettings):
     LLM_MODEL: str
 
     # frontend stuff for the dashboard
+    FRONTEND_URL: str = "http://localhost:3000"
     ADMIN_JWT_SECRET: str                    # no default on purpose: the app refuses to start without it
     ADMIN_JWT_EXPIRE_MINUTES: int = 480      # 8 hours
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.FRONTEND_URL.split(",")
+            if origin.strip()
+        ]
 
 
 @lru_cache
