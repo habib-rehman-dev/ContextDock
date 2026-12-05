@@ -8,9 +8,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import contains_eager, joinedload, selectinload
 
-from api.src.features.admin import schemas
-from api.src.features.admin.security import DUMMY_HASH, verify_password
-from api.src.models import (
+from src.features.admin import schemas
+from src.features.admin.security import DUMMY_HASH, verify_password
+from src.models import (
     AdminUser,
     Appointment,
     AppointmentStatus,

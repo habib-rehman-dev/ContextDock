@@ -10,10 +10,10 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
 
-from api.src.agent.graph import build_graph
-from api.src.agent.mcp_client import load_tools
-from api.src.agent.persistence import checkpoint_db_url
-from api.src.agent.state import ClinicState
+from src.agent.graph import build_graph
+from src.agent.mcp_client import load_tools
+from src.agent.persistence import checkpoint_db_url
+from src.agent.state import ClinicState
 
 
 def as_text(content) -> str:

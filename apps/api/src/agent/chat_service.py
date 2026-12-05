@@ -8,7 +8,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
-from api.src.agent.state import ClinicState
+from src.agent.state import ClinicState
 
 # A confirmation question older than this counts as declined (see confirm_action)
 CONFIRMATION_TTL_SECONDS = 15 * 60

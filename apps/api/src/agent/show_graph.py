@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from api.src.agent.graph import build_graph
-from api.src.agent.mcp_client import load_tools
+from src.agent.graph import build_graph
+from src.agent.mcp_client import load_tools
 
 
 async def main() -> None:

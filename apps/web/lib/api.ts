@@ -18,8 +18,31 @@ export class ApiError extends Error {
 // FastAPI sends `detail` as a string, or as a list of problems for validation errors (422)
 function detailToMessage(detail: unknown, fallback: string): string {
   if (typeof detail === "string") return detail;
-  if (Array.isArray(detail)) return detail.map((d) => d?.msg ?? "Invalid value").join("; ");
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d) => {
+        if (!d) return "Invalid value";
+        const loc = Array.isArray(d.loc)
+          ? d.loc.filter((p: unknown) => p !== "body").join(".")
+          : "";
+        return loc ? `${loc}: ${d.msg ?? "Invalid value"}` : (d.msg ?? "Invalid value");
+      })
+      .join("; ");
+  }
   return fallback;
+}
+
+export function buildQuery(
+  params: Record<string, string | number | boolean | undefined | null>,
+): string {
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") {
+      qs.set(key, String(value));
+    }
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : "";
 }
 
 type Options = { on401?: "redirect" | "throw" };

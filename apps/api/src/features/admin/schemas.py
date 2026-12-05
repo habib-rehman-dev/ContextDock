@@ -11,7 +11,7 @@ from pydantic import (
     model_validator,
 )
 
-from api.src.models.enums import AppointmentStatus
+from src.models.enums import AppointmentStatus
 
 T = TypeVar("T")
 

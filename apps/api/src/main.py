@@ -7,15 +7,14 @@ load_dotenv()  # first, so os.environ has LLM_MODEL / DATABASE_URL / GROQ_API_KE
 
 from fastapi import FastAPI
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-
-from api.src.agent.graph import build_graph
-from api.src.agent.mcp_client import load_tools
-from api.src.agent.persistence import checkpoint_db_url
-from api.src.core.config import get_settings
-from api.src.core.database import get_db
-from api.src.features.admin.router import router as admin_router
-from api.src.features.chat.debug_router import router as debug_router
-from api.src.features.chat.router import router as chat_router
+from src.agent.graph import build_graph
+from src.agent.mcp_client import load_tools
+from src.agent.persistence import checkpoint_db_url
+from src.core.config import get_settings
+from src.core.database import get_db
+from src.features.admin.router import router as admin_router
+from src.features.chat.debug_router import router as debug_router
+from src.features.chat.router import router as chat_router
 
 logging.basicConfig(
     level=logging.INFO

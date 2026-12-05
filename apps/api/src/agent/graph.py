@@ -1,9 +1,11 @@
 import json
 import os
 import time as time_module
-from datetime import datetime, time
+from datetime import datetime
 from typing import Literal
 
+from api.src.agent.prompts import build_system_prompt
+from api.src.agent.state import ClinicState
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -11,9 +13,6 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.types import Command, interrupt
-
-from api.src.agent.prompts import build_system_prompt
-from api.src.agent.state import ClinicState
 
 # ======================================================================
 # POLICY: simple sets that control the safety rules
@@ -24,8 +23,12 @@ SENSITIVE_TOOLS = {"book_appointment", "reschedule_appointment", "cancel_appoint
 
 # These tools take a patient_id; we force it to the verified patient.
 PATIENT_SCOPED_TOOLS = {
-    "update_patient_profile", "book_appointment", "list_patient_appointments",
-    "get_appointment_details", "reschedule_appointment", "cancel_appointment",
+    "update_patient_profile",
+    "book_appointment",
+    "list_patient_appointments",
+    "get_appointment_details",
+    "reschedule_appointment",
+    "cancel_appointment",
 }
 
 # These tools take a phone; we force it to the phone of the chat channel.
@@ -33,12 +36,25 @@ PHONE_LOCKED_TOOLS = {"find_patient_by_phone", "register_patient"}
 
 # Only these EXACT replies count as "yes". Strict on purpose: a wrong booking is worse
 # than asking again. Add the words your patients use.
-YES_WORDS = {"yes", "y", "yeah", "yep", "ok", "okay", "confirm", "sure", "haan", "han", "ji"}
+YES_WORDS = {
+    "yes",
+    "y",
+    "yeah",
+    "yep",
+    "ok",
+    "okay",
+    "confirm",
+    "sure",
+    "haan",
+    "han",
+    "ji",
+}
 
 
 # ======================================================================
 # HELPERS
 # ======================================================================
+
 
 def last_ai_message(state: ClinicState) -> AIMessage:
     """The newest message, narrowed to AIMessage.
@@ -46,7 +62,9 @@ def last_ai_message(state: ClinicState) -> AIMessage:
     and raises a clear error at runtime if an edge is ever wired to the wrong place."""
     last = state["messages"][-1]
     if not isinstance(last, AIMessage):
-        raise TypeError(f"Expected an AIMessage as the last message, got {type(last).__name__}")
+        raise TypeError(
+            f"Expected an AIMessage as the last message, got {type(last).__name__}"
+        )
     return last
 
 
@@ -78,6 +96,7 @@ def pretty_time(iso: str) -> str:
 # ======================================================================
 # GRAPH FACTORY: the nodes are defined inside so they can use `tools` and the LLM
 # ======================================================================
+
 
 def build_graph(tools: list, checkpointer: BaseCheckpointSaver | None = None):
     tools_by_name = {t.name: t for t in tools}
@@ -112,7 +131,9 @@ def build_graph(tools: list, checkpointer: BaseCheckpointSaver | None = None):
         """Send [system prompt + whole conversation] to the LLM.
         The reply is either text for the patient, or an AIMessage with tool_calls."""
         system = SystemMessage(
-            build_system_prompt(state["phone"], state.get("patient_id"), state.get("patient_name"))
+            build_system_prompt(
+                state["phone"], state.get("patient_id"), state.get("patient_name")
+            )
         )
         response = await llm_with_tools.ainvoke([system, *state["messages"]])
         return {"messages": [response]}
@@ -162,14 +183,23 @@ def build_graph(tools: list, checkpointer: BaseCheckpointSaver | None = None):
         name, args = call["name"], call["args"]
 
         if name == "book_appointment":
-            doc = await call_tool("get_doctor_weekly_schedule", {"doctor_id": args["doctor_id"]})
+            doc = await call_tool(
+                "get_doctor_weekly_schedule", {"doctor_id": args["doctor_id"]}
+            )
             if doc.get("ok"):
-                return (f"Book an appointment with {doc['full_name']} ({doc['specialty']}) on "
-                        f"{pretty_time(args['start'])}. Fee: {doc['consultation_fee']:.0f}.")
+                return (
+                    f"Book an appointment with {doc['full_name']} ({doc['specialty']}) on "
+                    f"{pretty_time(args['start'])}. Fee: {doc['consultation_fee']:.0f}."
+                )
 
         if name in {"cancel_appointment", "reschedule_appointment"}:
-            info = await call_tool("get_appointment_details",
-                                   {"patient_id": args["patient_id"], "appointment_id": args["appointment_id"]})
+            info = await call_tool(
+                "get_appointment_details",
+                {
+                    "patient_id": args["patient_id"],
+                    "appointment_id": args["appointment_id"],
+                },
+            )
             if info.get("ok"):
                 appt = info["appointment"]
                 current = f"your appointment with {appt['doctor_name']} on {pretty_time(appt['start'])}"
@@ -192,12 +222,16 @@ def build_graph(tools: list, checkpointer: BaseCheckpointSaver | None = None):
         answer = interrupt({"summary": summary, "asked_at": time_module.time()})
 
         # The API sends {"text": ..., "expired": ...}; the CLI sends a plain string.
-        reply = answer if isinstance(answer, dict) else {"text": str(answer), "expired": False}
+        reply = (
+            answer
+            if isinstance(answer, dict)
+            else {"text": str(answer), "expired": False}
+        )
         reply_text = str(reply.get("text", ""))
         expired = bool(reply.get("expired", False))
 
         if is_yes(reply_text) and not expired:
-            return Command(goto="tools")           # approved: run the tools
+            return Command(goto="tools")  # approved: run the tools
 
         # Not approved. Every tool call must get a ToolMessage, or the LLM API rejects the chat.
         note = (
@@ -236,9 +270,13 @@ def build_graph(tools: list, checkpointer: BaseCheckpointSaver | None = None):
     builder.add_edge(START, "identify_patient")
     builder.add_edge("identify_patient", "agent")
     builder.add_conditional_edges("agent", route_after_agent, ["guard_tool_calls", END])
-    builder.add_conditional_edges("guard_tool_calls", route_after_guard, ["confirm_action", "tools"])
+    builder.add_conditional_edges(
+        "guard_tool_calls", route_after_guard, ["confirm_action", "tools"]
+    )
     # confirm_action has no edges here: it returns Command(goto=...) itself
-    builder.add_edge("tools", "identify_patient")   # the loop: tools -> identify -> agent
+    builder.add_edge(
+        "tools", "identify_patient"
+    )  # the loop: tools -> identify -> agent
 
     # interrupt() needs a checkpointer to save the paused state.
     # Default is RAM (lost on restart). cli.py passes the Postgres one.
