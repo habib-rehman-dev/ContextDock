@@ -129,7 +129,7 @@ export function DashboardShell({
               <SidebarMenuButton
                 size="lg"
                 render={<Link href="/dashboard" />}
-                tooltip="ContextDock Clinic"
+                tooltip="ContextDock — AI Clinic Appointment Platform"
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <Stethoscope className="size-4" />
@@ -137,7 +137,7 @@ export function DashboardShell({
                 <div className="flex min-w-0 flex-col leading-tight">
                   <span className="truncate font-semibold">ContextDock</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    Clinic Admin
+                    — AI Clinic Appointment Platform
                   </span>
                 </div>
               </SidebarMenuButton>
@@ -238,7 +238,7 @@ export function DashboardShell({
               <BreadcrumbList>
                 <BreadcrumbItem className="hidden sm:inline-flex">
                   <BreadcrumbLink render={<Link href="/dashboard" />}>
-                    Clinic
+                    ContextDock
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden sm:inline-flex" />

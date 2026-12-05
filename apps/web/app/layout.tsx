@@ -15,11 +15,11 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "ContextDock Clinic Admin",
-    template: "%s | ContextDock Clinic Admin",
+    default: "ContextDock — AI Clinic Appointment Platform",
+    template: "%s | ContextDock — AI Clinic Appointment Platform",
   },
   description:
-    "Clinic administration dashboard for appointments, doctors, schedules, patients, and medical catalog.",
+    "ContextDock — AI Clinic Appointment Platform for appointments, doctors, schedules, patients, and medical catalog.",
 };
 
 export default function RootLayout({

@@ -36,8 +36,8 @@ export function LoginForm() {
             <Stethoscope className="size-4" />
           </div>
           <div className="flex flex-col">
-            <CardTitle>ContextDock Clinic</CardTitle>
-            <CardDescription>Admin control center</CardDescription>
+            <CardTitle>ContextDock</CardTitle>
+            <CardDescription>— AI Clinic Appointment Platform</CardDescription>
           </div>
         </div>
       </CardHeader>

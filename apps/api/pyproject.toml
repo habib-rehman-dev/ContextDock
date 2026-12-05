@@ -1,7 +1,7 @@
 [project]
 name = "ContextDock"
 version = "0.1.0"
-description = "Add your description here"
+description = "ContextDock — AI Clinic Appointment Platform API"
 readme = "README.md"
 authors = [
     { name = "habib-rehman-dev", email = "contact.habib.dev@gmail.com" }

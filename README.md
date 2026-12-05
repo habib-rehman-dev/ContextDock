@@ -1,16 +1,16 @@
-# ContextDock
+# ContextDock — AI Clinic Appointment Platform
 
-ContextDock is a clinic appointment platform with a WhatsApp AI assistant and a web-based clinic admin dashboard. Patients can find doctors and manage appointments in WhatsApp, while clinic staff manage doctors, schedules, patients, appointments, and the medical catalog from the dashboard.
+**ContextDock — AI Clinic Appointment Platform** combines a WhatsApp AI assistant with a web-based clinic admin dashboard. Patients can find doctors and manage appointments in WhatsApp, while clinic staff manage doctors, schedules, patients, appointments, and the medical catalog from the dashboard.
 
 ## Screenshots
 
 ### Admin login
 
-![ContextDock admin login](./docs/images/login.png)
+![ContextDock — AI Clinic Appointment Platform admin login](./docs/images/login.png)
 
 ### Clinic dashboard
 
-![ContextDock clinic dashboard](./docs/images/dashboard.png)
+![ContextDock — AI Clinic Appointment Platform dashboard](./docs/images/dashboard.png)
 
 ## Features
 
