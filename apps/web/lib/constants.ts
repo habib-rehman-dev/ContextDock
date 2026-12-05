@@ -1,0 +1,1 @@
+export const TOKEN_COOKIE = "admin_token";

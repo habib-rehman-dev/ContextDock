@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	identify_patient(identify_patient)
+	agent(agent)
+	guard_tool_calls(guard_tool_calls)
+	confirm_action(confirm_action)
+	tools(tools<hr/><small><em>__tools = list_specialties_and_conditions, search_doctors, get_doctor_weekly_schedule, get_available_slots, find_next_available_slots, find_patient_by_phone, register_patient, update_patient_profile, book_appointment, list_patient_appointments, get_appointment_details, reschedule_appointment, cancel_appointment</em></small>)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> identify_patient;
+	agent -.-> __end__;
+	agent -.-> guard_tool_calls;
+	confirm_action -.-> agent;
+	confirm_action -.-> tools;
+	guard_tool_calls -.-> confirm_action;
+	guard_tool_calls -.-> tools;
+	identify_patient --> agent;
+	tools --> identify_patient;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
