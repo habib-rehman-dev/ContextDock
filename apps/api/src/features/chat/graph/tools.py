@@ -9,7 +9,7 @@ class UserFetchDetail(BaseModel):
         ..., description="The ID of the user to fetch information for."
     )
 
-
+ 
 @tool(args_schema=UserFetchDetail)
 def get_user_info(user_id: str) -> dict:
     """Get user information from the database."""
