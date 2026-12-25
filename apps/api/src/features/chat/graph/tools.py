@@ -25,4 +25,4 @@ def get_user_info(user_id: str) -> dict:
     return {"user_id": user_id, "name": "John Doe", "email": "habib@gmail.com"}
 
 
-tools = [get_user_info]
+tools = [get_user_info] 
